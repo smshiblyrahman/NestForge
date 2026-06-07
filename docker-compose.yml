@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    ports:
+      - '3001:3001'
+    environment:
+      - NODE_ENV=production
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - NESTFORGE_API_KEY=${NESTFORGE_API_KEY}
+      - DATABASE_URL=/data/nestforge.sqlite
+    volumes:
+      - sqlite_data:/data
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+    ports:
+      - '80:80'
+    depends_on:
+      - backend
+
+  # Optional: SonarQube for security scanning
+  sonarqube:
+    image: sonarqube:community
+    ports:
+      - '9000:9000'
+    environment:
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_logs:/opt/sonarqube/logs
+    profiles:
+      - sonar
+
+volumes:
+  sqlite_data:
+  sonarqube_data:
+  sonarqube_logs:

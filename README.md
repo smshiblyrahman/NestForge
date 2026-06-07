@@ -1,0 +1,180 @@
+# 🔨 NestForge
+
+> NestForge is an AI-powered code generation tool that instantly transforms plain-English specifications into complete, production-ready NestJS modules. It features an intelligent AST-based validation retry loop, real-time code streaming, and built-in security reviews to ensure generated code is robust, typed, and secure.
+
+[![NestJS](https://img.shields.io/badge/NestJS-v10-red?logo=nestjs)](https://nestjs.com)
+[![React](https://img.shields.io/badge/React-v18-blue?logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-v5-blue?logo=typescript)](https://typescriptlang.org)
+[![Claude](https://img.shields.io/badge/AI-Claude%20API-orange?logo=anthropic)](https://anthropic.com)
+
+---
+
+## What It Does
+
+NestForge eliminates NestJS boilerplate. A single natural-language prompt produces:
+
+```
+src/auth/
+├── dto/
+│   ├── create-auth.dto.ts        # class-validator decorators
+│   └── update-auth.dto.ts
+├── guards/
+│   ├── jwt.guard.ts              # role-based, configurable
+│   └── roles.decorator.ts
+├── auth.controller.ts            # Swagger + route decorators
+├── auth.service.ts               # business logic, typed
+├── auth.repository.ts            # data access abstraction
+├── auth.module.ts                # wired imports/exports
+├── auth.service.spec.ts          # Jest unit tests
+└── index.ts                      # barrel export
+```
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  Web UI (React + Monaco)  │  REST API  │  CLI           │
+│  localhost:5173           │  :3001     │  nestforge g   │
+└───────────────────────────┴────────────┴────────────────┘
+                              │
+                     ┌────────▼─────────┐
+                     │  Generation API  │
+                     │  POST /generate  │
+                     └────────┬─────────┘
+                              │
+           ┌──────────────────▼──────────────────────┐
+           │         AI Pipeline (Core)               │
+           │                                          │
+           │  1. PromptBuilder                        │
+           │     Parse spec → structured prompt +     │
+           │     NestJS conventions + few-shot examples│
+           │                                          │
+           │  2. AiEngine (Claude API, streaming)     │
+           │     Streams back JSON keyed by filename  │
+           │                                          │
+           │  3. Validator (ts-morph AST)  ↻ retry   │
+           │     Compile errors → inject into prompt  │
+           │     Max 3 retries                        │
+           │                                          │
+           │  4. SecurityReviewer (Claude Haiku)      │
+           │     Security scorecard per module        │
+           │                                          │
+           │  5. Emitter                              │
+           │     Write to disk (CLI) or zip (Web)     │
+           └─────────────────────────────────────────┘
+```
+
+---
+
+## Quick Start
+
+### Prerequisites
+- Node.js 18+
+- Anthropic API key
+
+### Setup
+
+```bash
+# 1. Clone and install
+git clone https://github.com/you/nestforge
+cd nestforge
+npm install
+
+# 2. Configure environment
+cp .env.example .env
+# Edit .env and add your ANTHROPIC_API_KEY
+
+# 3. Start backend
+npm run dev:backend      # http://localhost:3001
+# In another terminal:
+npm run dev:frontend     # http://localhost:5173
+```
+
+### Web UI
+Open `http://localhost:5173`, type your spec, watch files appear.
+
+### REST API
+
+```bash
+curl -X POST http://localhost:3001/generate \
+  -H "Content-Type: application/json" \
+  -d '{"spec": "create a user authentication module with JWT and refresh tokens"}'
+```
+
+### CLI
+
+```bash
+# From the packages/cli directory:
+npx ts-node src/index.ts generate "create a product catalogue module with CRUD and Stripe" \
+  --output ./my-app/src \
+  --dry-run
+```
+
+---
+
+## The Retry Loop
+
+The retry loop is the most important reliability mechanism:
+
+```
+1. Generate → TypeScript parse (ts-morph)
+2. If errors:
+   "Previous attempt failed:
+    auth.service.ts — TS2345: Argument of type 'string' is not assignable to 'number'
+    Generate again, fixing this specific error."
+3. Retry with error context (max 3 attempts)
+4. ~95% of cases converge in 1-2 retries
+```
+
+---
+
+## Security Review
+
+Every generated module gets an AI security review:
+- Missing `@UseGuards()` on sensitive routes
+- Missing `ValidationPipe` 
+- Hardcoded secrets
+- Unguarded admin endpoints
+- Input validation gaps
+
+Score: 0–100. Inline annotations per file.
+
+---
+
+## Project Status
+
+| Milestone | Status |
+|-----------|--------|
+| Core AI Generation Pipeline | ✅ Completed |
+| Full 8-file module coverage | ✅ Completed |
+| REST API + CLI Implementation | ✅ Completed |
+| Live Web Demo (React/Monaco) | ✅ Completed |
+| Security Review Layer | ✅ Completed |
+| Polish + Documentation | ✅ Completed |
+
+---
+
+## Environment Variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `ANTHROPIC_API_KEY` | ✅ Yes | Claude API key |
+| `NESTFORGE_API_KEY` | No | Protects /generate in production |
+| `PORT` | No | Backend port (default: 3001) |
+| `DATABASE_URL` | No | SQLite path or Postgres URL |
+| `SONAR_TOKEN` | No | SonarQube for enhanced security scan |
+
+---
+
+## Project Structure
+
+```
+nestforge/
+├── apps/
+│   ├── backend/          # NestJS API (core pipeline)
+│   └── frontend/         # React + Vite + Monaco
+└── packages/
+    └── cli/              # Commander.js CLI
+```

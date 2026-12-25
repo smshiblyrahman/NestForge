@@ -4,17 +4,22 @@ import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import * as dotenv from 'dotenv';
+import { json, urlencoded } from 'express';
 
 dotenv.config();
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
+    bodyParser: false,
     logger: ['log', 'error', 'warn', 'debug'],
     cors: {
       origin: process.env.FRONTEND_URL || 'http://localhost:5173',
       credentials: true,
     },
   });
+
+  app.use(json({ limit: '64kb' }));
+  app.use(urlencoded({ extended: false, limit: '16kb' }));
 
   // Global validation pipe — strips unknown properties, transforms payloads
   app.useGlobalPipes(

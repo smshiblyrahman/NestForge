@@ -44,7 +44,7 @@ export class GenerationService {
     const startTime = Date.now();
     const id = uuidv4();
 
-    this.logger.log(`[${id}] Starting generation for spec: "${dto.spec.slice(0, 80)}..."`);
+    this.logger.log(`[${id}] Starting generation for specification of ${dto.spec.length} characters`);
 
     const emit = (event: StreamEvent) => eventSubject?.next(event);
 
@@ -99,7 +99,7 @@ export class GenerationService {
         this.logger.error(`[${id}] AI error on attempt ${attempt}: ${err.message}`);
         if (attempt === MAX_RETRIES) {
           emit({ type: 'error', data: { message: lastError } });
-          throw new BadRequestException(`Generation failed after ${MAX_RETRIES} attempts: ${lastError}`);
+          throw new BadRequestException(`Generation failed after ${MAX_RETRIES} attempts.`);
         }
         continue;
       }

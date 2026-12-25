@@ -106,9 +106,8 @@ export class AiEngineService {
     try {
       parsed = JSON.parse(cleaned);
     } catch (err) {
-      this.logger.error(`JSON parse failed: ${err}`);
-      this.logger.debug(`Raw response (first 500 chars): ${rawResponse.slice(0, 500)}`);
-      throw new Error(`AI response was not valid JSON. Raw: ${rawResponse.slice(0, 300)}`);
+      this.logger.error(`JSON parse failed for response of ${rawResponse.length} characters`);
+      throw new Error('AI response was not valid JSON.');
     }
 
     if (!parsed.moduleName || !Array.isArray(parsed.files)) {
@@ -120,8 +119,9 @@ export class AiEngineService {
     const seen = new Set<string>();
     const files: GeneratedFile[] = parsed.files.map((f) => {
       const filename = assertSafeRelativePath(f.filename);
-      if (seen.has(filename)) throw new Error(`AI response contains duplicate file: ${filename}`);
-      seen.add(filename);
+      const collisionKey = filename.toLocaleLowerCase('en-US');
+      if (seen.has(collisionKey)) throw new Error(`AI response contains duplicate file: ${filename}`);
+      seen.add(collisionKey);
       if (typeof f.content !== 'string' || f.content.length > 500_000) {
         throw new Error(`Invalid content for generated file: ${filename}`);
       }

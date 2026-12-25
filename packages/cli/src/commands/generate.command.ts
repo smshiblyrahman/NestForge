@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import chalk from 'chalk';
 import { NestForgeSpinner, sectionHeader, emittedFile, successBox } from '../utils/spinner';
+import { writeNewGeneratedFile } from '../utils/file-safety';
 
 interface GenerateOptions {
   output: string;
@@ -134,23 +135,25 @@ export async function generateCommand(spec: string, options: GenerateOptions): P
     sectionHeader('Writing Files');
 
     const outputDir = path.resolve(options.output);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(result.moduleName)) {
+      throw new Error(`Invalid generated module name: ${result.moduleName}`);
+    }
     const moduleDir = path.join(outputDir, result.moduleName.toLowerCase());
 
     fs.mkdirSync(moduleDir, { recursive: true });
 
+    const seenFiles = new Set<string>();
     for (const file of result.files) {
-      const filePath = path.join(moduleDir, file.filename);
-      const fileDir = path.dirname(filePath);
-      fs.mkdirSync(fileDir, { recursive: true });
-      fs.writeFileSync(filePath, file.content, 'utf-8');
+      const collisionKey = file.filename.replace(/\\/g, '/').toLocaleLowerCase('en-US');
+      if (seenFiles.has(collisionKey) || collisionKey === 'readme.md') {
+        throw new Error(`Duplicate or reserved generated file: ${file.filename}`);
+      }
+      seenFiles.add(collisionKey);
+      writeNewGeneratedFile(moduleDir, file.filename, file.content);
     }
 
-    // Write security report
     if (result.securityReport) {
-      fs.writeFileSync(
-        path.join(moduleDir, 'security-report.json'),
-        JSON.stringify(result.securityReport, null, 2),
-      );
+      writeNewGeneratedFile(moduleDir, 'security-report.json', JSON.stringify(result.securityReport, null, 2));
     }
 
     successBox(result.moduleName, result.files.length, moduleDir, result.durationMs);

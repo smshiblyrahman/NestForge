@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as archiver from 'archiver';
 import { GeneratedFile } from './dto/generate-response.dto';
-import { assertSafeRelativePath, resolveContainedPath } from './file-safety';
+import { assertNoSymlinkInPath, assertSafeModuleName, assertSafeRelativePath, resolveContainedPath } from './file-safety';
 
 export interface EmitResult {
   /** Path to directory where files were written (CLI mode) */
@@ -27,10 +27,12 @@ export class EmitterService {
     outputDir: string,
     moduleName: string,
   ): Promise<EmitResult> {
-    const moduleDir = resolveContainedPath(outputDir, moduleName.toLowerCase());
+    const safeModuleName = assertSafeModuleName(moduleName);
+    const moduleDir = resolveContainedPath(outputDir, safeModuleName);
     this.logger.log(`Emitting ${files.length} files to ${moduleDir}`);
 
     fs.mkdirSync(moduleDir, { recursive: true });
+    assertNoSymlinkInPath(outputDir, moduleDir);
 
     for (const file of files) {
       const filePath = resolveContainedPath(moduleDir, file.filename);
@@ -38,11 +40,14 @@ export class EmitterService {
 
       // Create nested directories (e.g., dto/, guards/)
       fs.mkdirSync(fileDir, { recursive: true });
+      assertNoSymlinkInPath(moduleDir, fileDir);
       assertSafeRelativePath(file.filename);
-      if (fs.existsSync(filePath)) {
-        throw new Error(`Refusing to overwrite existing generated file: ${file.filename}`);
+      const descriptor = fs.openSync(filePath, 'wx', 0o600);
+      try {
+        fs.writeFileSync(descriptor, file.content, 'utf-8');
+      } finally {
+        fs.closeSync(descriptor);
       }
-      fs.writeFileSync(filePath, file.content, { encoding: 'utf-8', flag: 'wx' });
       this.logger.debug(`  Wrote: ${file.filename}`);
     }
 
@@ -69,10 +74,13 @@ export class EmitterService {
         resolve({ zipBuffer, files });
       });
 
-      const rootDir = `src/${moduleName.toLowerCase()}`;
+      const rootDir = `src/${assertSafeModuleName(moduleName)}`;
 
       for (const file of files) {
         const safeFilename = assertSafeRelativePath(file.filename);
+        if (safeFilename.toLocaleLowerCase('en-US') === 'readme.md') {
+          throw new Error('Generated files cannot replace the archive README.md');
+        }
         archive.append(file.content, { name: `${rootDir}/${safeFilename}` });
       }
 

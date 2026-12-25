@@ -89,7 +89,7 @@ The retry loop runs up to 3 times, injecting TypeScript error context on each fa
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
-    res.setHeader('Access-Control-Allow-Origin', '*');
+
     res.flushHeaders();
 
     const eventSubject = new Subject<StreamEvent>();

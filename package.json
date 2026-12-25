@@ -13,9 +13,16 @@
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
     "build": "npm run build --workspaces",
     "test": "npm run test --workspace=apps/backend",
-    "lint": "npm run lint --workspaces --if-present"
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "@eslint/js": "8.57.1",
+    "concurrently": "^8.2.2",
+    "eslint": "8.57.1",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "globals": "15.14.0",
+    "typescript-eslint": "7.18.0"
   }
 }

@@ -149,6 +149,19 @@ The core generation, streaming API, CLI, static validation, and advisory AI revi
 
 ---
 
+## Quality checks
+
+Run lint, builds, and tests before submitting changes:
+
+```bash
+npm ci
+npm run lint
+npm run build
+npm test -- --runInBand
+```
+
+`npm run lint:fix` applies ESLint fixes automatically. Review its diff before commit.
+
 ## Environment variables
 
 `AI_TIMEOUT_MS`, `AI_API_RETRIES`, and `AI_MAX_TOKENS` can tune the bounded provider request policy. Generated code is never executed or dependency installed by NestForge.

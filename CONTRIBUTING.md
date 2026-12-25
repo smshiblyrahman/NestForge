@@ -7,10 +7,13 @@ Use Node.js 18 or newer. Install workspace dependencies with `npm install`, then
 Before opening a pull request, run:
 
 ```bash
+npm ci
+npm run lint
 npm run build
 npm test -- --runInBand
-npm run lint
 ```
+
+Use `npm run lint:fix` only for safe automatic formatting. Review every resulting diff before committing. CI treats lint errors as blocking; existing explicit `any` and hook dependency findings remain warnings until typed replacements land.
 
 ## Pull requests
 

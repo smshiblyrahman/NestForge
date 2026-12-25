@@ -1,6 +1,6 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { File, Folder, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { File, Folder, CheckCircle, Clock } from 'lucide-react';
 import { useGenerationStore, GeneratedFile } from '../store/generationStore';
 
 // File type icons by extension

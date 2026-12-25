@@ -51,7 +51,7 @@ export function useGenerate() {
       const decoder = new TextDecoder();
       let buffer = '';
 
-      while (true) {
+      while (!abortRef.current?.signal.aborted) {
         const { done, value } = await reader.read();
         if (done) break;
 

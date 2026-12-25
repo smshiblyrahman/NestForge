@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import Editor from '@monaco-editor/react';
 import { useGenerationStore } from '../store/generationStore';
 import { Code2 } from 'lucide-react';

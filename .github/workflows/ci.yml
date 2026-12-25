@@ -23,8 +23,6 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run build
       - run: npm test -- --runInBand
-      # No ESLint configuration or dependency exists in this repository yet.
-      # Build and test remain required gates. Add lint here after introducing
-      # a checked in ESLint configuration and lockfile entries.

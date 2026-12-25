@@ -62,9 +62,13 @@ Local direct binary verification after hardening changes:
 
 Local npm commands remain unavailable because this environment has no `npm` executable. Direct workspace binaries were used after installing dependencies with pnpm without changing `package-lock.json`.
 
-## Remaining issue
+## Phase 3 resolution
 
-NestForge has lint script declarations but no ESLint implementation. CI intentionally does not claim lint success. Phase 3 should add a deliberate ESLint configuration, workspace compatible dependencies, and committed lockfile updates, then restore lint as a required gate.
+NestForge now has a shared flat ESLint configuration in `eslint.config.mjs`. Root scripts provide `npm run lint` and `npm run lint:fix`. ESLint, TypeScript ESLint, React, React Hooks, and globals dependencies are declared in the root manifest and npm lockfile.
+
+CI now runs lint as a required gate before build and tests.
+
+Sixteen warnings remain for existing explicit `any` usage and one React hook dependency. ESLint reports zero errors. Phase 4 can reduce those warnings with typed error boundaries and hook restructuring.
 
 ## Security regression status
 

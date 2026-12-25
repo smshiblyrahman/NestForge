@@ -40,7 +40,7 @@ export class PromptBuilderService {
     const lower = spec.toLowerCase();
 
     // Detect module name — look for nouns after "create a/an" or before "module"
-    let moduleName = this.extractModuleName(spec);
+    const moduleName = this.extractModuleName(spec);
     const resourceName = this.toKebabCase(moduleName);
 
     // Feature detection via keyword scan

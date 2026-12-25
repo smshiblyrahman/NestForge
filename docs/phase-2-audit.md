@@ -67,10 +67,11 @@ Blocked or failed:
 ## Phase 3 priorities
 
 1. Add focused tests for `AiEngineService` response parsing and retry classification without network calls.
-2. Add emitter tests for zip extraction, nested paths, empty files, reserved names, and symlink rejection.
-3. Add API tests for body limits, API key behavior, DTO coercion, and sanitized errors.
-4. Add controlled dependency resolution for validator semantic checks.
-5. Replace direct environment access with typed validated configuration.
-6. Add npm based clean CI verification using the committed lockfile.
-7. Decide whether history should retain generated source and add retention and redaction rules.
-8. Implement or remove SonarQube configuration and claims.
+2. Add API tests for body limits, API key behavior, DTO coercion, and sanitized errors.
+3. Add controlled dependency resolution for validator semantic checks.
+4. Replace direct environment access with typed validated configuration.
+5. Decide whether history should retain generated source and add retention and redaction rules.
+6. Implement or remove SonarQube configuration and claims.
+7. Keep ESLint warnings trending down, then enable stricter typed error and hook rules.
+
+Phase 3 ESLint work completed separately in the current change.

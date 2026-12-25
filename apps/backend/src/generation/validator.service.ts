@@ -171,7 +171,7 @@ export class ValidatorService {
     // imports are intentionally never suppressed because they describe the
     // generated files and must resolve.
     if (code === 2307) {
-      const match = message.match(/Cannot find module ['\"](.+?)['\"]/);
+      const match = message.match(/Cannot find module ['"](.+?)['"]/);
       return Boolean(match && !match[1].startsWith('.'));
     }
     if (code === 2305 && /@nestjs|class-validator|typeorm/.test(message)) return true;

@@ -7,7 +7,6 @@ import {
   HttpStatus,
   UseGuards,
   Logger,
-  Header,
 } from '@nestjs/common';
 import {
   ApiTags,

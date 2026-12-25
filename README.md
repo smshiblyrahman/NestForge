@@ -78,7 +78,7 @@ src/auth/
 
 ```bash
 # 1. Clone and install
-git clone https://github.com/you/nestforge
+git clone https://github.com/smshiblyrahman/NestForge
 cd nestforge
 npm install
 
@@ -143,20 +143,15 @@ Score: 0–100. Inline annotations per file.
 
 ---
 
-## Project Status
+## Project status
 
-| Milestone | Status |
-|-----------|--------|
-| Core AI Generation Pipeline | ✅ Completed |
-| Full 8-file module coverage | ✅ Completed |
-| REST API + CLI Implementation | ✅ Completed |
-| Live Web Demo (React/Monaco) | ✅ Completed |
-| Security Review Layer | ✅ Completed |
-| Polish + Documentation | ✅ Completed |
+The core generation, streaming API, CLI, static validation, and advisory AI review are implemented. Production deployment still requires an operator to configure secrets, HTTPS, database migrations, observability, and a review process for generated code. SonarQube integration is currently a stub and is not presented as active.
 
 ---
 
-## Environment Variables
+## Environment variables
+
+`AI_TIMEOUT_MS`, `AI_API_RETRIES`, and `AI_MAX_TOKENS` can tune the bounded provider request policy. Generated code is never executed or dependency installed by NestForge.
 
 | Variable | Required | Description |
 |----------|----------|-------------|

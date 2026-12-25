@@ -151,6 +151,9 @@ export class GenerationService {
     }
 
     const durationMs = Date.now() - startTime;
+    const zip = dto.outputFormat === 'zip' && files.length > 0
+      ? await this.emitter.emitToZip(files, moduleName)
+      : undefined;
 
     const response: GenerateResponseDto = {
       id,
@@ -161,6 +164,7 @@ export class GenerationService {
       securityReport,
       durationMs,
       createdAt: new Date().toISOString(),
+      zipBase64: zip?.zipBuffer?.toString('base64'),
     };
 
     emit({ type: 'done', data: response });

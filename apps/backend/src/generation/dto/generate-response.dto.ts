@@ -51,6 +51,9 @@ export class GenerateResponseDto {
 
   @ApiProperty({ description: 'ISO timestamp of generation' })
   createdAt: string;
+
+  @ApiProperty({ required: false, description: 'Base64 encoded zip when outputFormat is zip' })
+  zipBase64?: string;
 }
 
 /** Streaming event shape — one event per file as it becomes available */

@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsIn, MinLength, MaxLength } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsIn, IsBoolean, MinLength, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class GenerateRequestDto {
@@ -28,6 +28,7 @@ export class GenerateRequestDto {
     default: true,
   })
   @IsOptional()
+  @IsBoolean()
   includeTests?: boolean = true;
 
   @ApiPropertyOptional({
@@ -35,5 +36,6 @@ export class GenerateRequestDto {
     default: true,
   })
   @IsOptional()
+  @IsBoolean()
   includeSecurityReview?: boolean = true;
 }

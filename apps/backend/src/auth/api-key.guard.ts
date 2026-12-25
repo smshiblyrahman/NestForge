@@ -6,6 +6,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request } from 'express';
+import { timingSafeEqual } from 'crypto';
 
 /**
  * Guards the /generate endpoint.
@@ -28,17 +29,16 @@ export class ApiKeyGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<Request>();
-    const providedKey =
-      (request.headers['x-api-key'] as string) ||
-      (request.query['apiKey'] as string);
+    const providedKey = request.headers['x-api-key'];
+    const key = Array.isArray(providedKey) ? providedKey[0] : providedKey;
 
-    if (!providedKey) {
-      throw new UnauthorizedException(
-        'Missing API key. Set X-API-Key header or ?apiKey= query param.',
-      );
+    if (!key) {
+      throw new UnauthorizedException('Missing X-API-Key header.');
     }
 
-    if (providedKey !== this.expectedKey) {
+    const provided = Buffer.from(key);
+    const expected = Buffer.from(this.expectedKey as string);
+    if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
       this.logger.warn(`Invalid API key attempt from ${request.ip}`);
       throw new UnauthorizedException('Invalid API key.');
     }

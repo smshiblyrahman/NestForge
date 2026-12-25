@@ -81,7 +81,7 @@ export class ValidatorService {
         if (this.isExternalImportError(code, messageStr)) continue;
 
         allErrors.push({
-          filename: sf.getBaseName(),
+          filename: sf.getFilePath().replace(/^\//, ''),
           line,
           column,
           code,
@@ -105,7 +105,7 @@ export class ValidatorService {
 
     // Mark files as validated
     for (const file of files) {
-      const hasErrors = allErrors.some((e) => e.filename === file.filename.split('/').pop());
+      const hasErrors = allErrors.some((e) => e.filename === file.filename || e.filename.endsWith(`/${file.filename}`) || e.filename === file.filename.split('/').pop());
       file.validated = !hasErrors;
     }
 
@@ -167,12 +167,14 @@ export class ValidatorService {
    * where external packages (NestJS, class-validator, etc.) are not installed.
    */
   private isExternalImportError(code: number, message: string): boolean {
-    // TS2307: Cannot find module 'X' — expected for external packages
-    if (code === 2307) return true;
-    // TS2305: Module has no exported member — may be false positive
-    if (code === 2305 && (message.includes('@nestjs') || message.includes('class-validator') || message.includes('typeorm'))) return true;
-    // TS2304: Cannot find name — common false positive for decorators
-    if (code === 2304) return true;
+    // External packages are not installed in the in memory project. Relative
+    // imports are intentionally never suppressed because they describe the
+    // generated files and must resolve.
+    if (code === 2307) {
+      const match = message.match(/Cannot find module ['\"](.+?)['\"]/);
+      return Boolean(match && !match[1].startsWith('.'));
+    }
+    if (code === 2305 && /@nestjs|class-validator|typeorm/.test(message)) return true;
     return false;
   }
 }

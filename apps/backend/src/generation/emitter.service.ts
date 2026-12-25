@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as archiver from 'archiver';
 import { GeneratedFile } from './dto/generate-response.dto';
+import { assertSafeRelativePath, resolveContainedPath } from './file-safety';
 
 export interface EmitResult {
   /** Path to directory where files were written (CLI mode) */
@@ -26,18 +27,22 @@ export class EmitterService {
     outputDir: string,
     moduleName: string,
   ): Promise<EmitResult> {
-    const moduleDir = path.join(outputDir, moduleName.toLowerCase());
+    const moduleDir = resolveContainedPath(outputDir, moduleName.toLowerCase());
     this.logger.log(`Emitting ${files.length} files to ${moduleDir}`);
 
     fs.mkdirSync(moduleDir, { recursive: true });
 
     for (const file of files) {
-      const filePath = path.join(moduleDir, file.filename);
+      const filePath = resolveContainedPath(moduleDir, file.filename);
       const fileDir = path.dirname(filePath);
 
       // Create nested directories (e.g., dto/, guards/)
       fs.mkdirSync(fileDir, { recursive: true });
-      fs.writeFileSync(filePath, file.content, 'utf-8');
+      assertSafeRelativePath(file.filename);
+      if (fs.existsSync(filePath)) {
+        throw new Error(`Refusing to overwrite existing generated file: ${file.filename}`);
+      }
+      fs.writeFileSync(filePath, file.content, { encoding: 'utf-8', flag: 'wx' });
       this.logger.debug(`  Wrote: ${file.filename}`);
     }
 
@@ -67,7 +72,8 @@ export class EmitterService {
       const rootDir = `src/${moduleName.toLowerCase()}`;
 
       for (const file of files) {
-        archive.append(file.content, { name: `${rootDir}/${file.filename}` });
+        const safeFilename = assertSafeRelativePath(file.filename);
+        archive.append(file.content, { name: `${rootDir}/${safeFilename}` });
       }
 
       // Add a README with usage instructions

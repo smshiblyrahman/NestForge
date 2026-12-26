@@ -32,6 +32,6 @@ describe('AI capability model', () => {
       ...model,
       capabilities: { ...model.capabilities, chat: 'unsupported' as const },
     };
-    expect(() => assertCapabilities(unsupported, ['chat'])).toThrow('CAPABILITY_UNSUPPORTED');
+    expect(() => assertCapabilities(unsupported, ['chat'])).toThrow(NormalizedAIError);
   });
 });

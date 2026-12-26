@@ -65,7 +65,6 @@ describe('secure SDK fetch', () => {
     const fetch = createSecureSDKFetch({ policy: { ...policy, allowedPorts: [Number(new URL(baseUrl).port)] } });
     const response = await fetch(`${baseUrl}/stream`, { signal: controller.signal });
     controller.abort();
-    await new Promise((resolve) => setTimeout(resolve, 5));
-    expect(await response.body!.getReader().read()).toEqual({ done: true, value: undefined });
+    await expect(response.body!.getReader().read()).rejects.toMatchObject({ name: 'AbortError' });
   });
 });

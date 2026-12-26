@@ -30,9 +30,9 @@ describe('provider adapters', () => {
     expect(providerError(504, {}).code).toBe('REQUEST_TIMEOUT');
   });
 
-  it('rejects malformed responses and unknown capabilities', () => {
+  it('rejects malformed responses and unknown capabilities', async () => {
     expect(() => normalizeResponse('openai', 'openai:test', { choices: [] })).toThrow(NormalizedAIError);
     const unknown = new OpenAIAdapter('https://api.example.com', 'secret', policy, { ...model, capabilities: { ...model.capabilities, chat: 'unknown' } });
-    expect(() => unknown.chat({ messages: [], privacy: { sensitivity: 'public', allowCrossProviderFallback: false } }, new AbortController().signal)).rejects.toThrow('CAPABILITY_UNSUPPORTED');
+    await expect(unknown.chat({ messages: [], privacy: { sensitivity: 'public', allowCrossProviderFallback: false } }, new AbortController().signal)).rejects.toMatchObject({ code: 'CAPABILITY_UNSUPPORTED' });
   });
 });

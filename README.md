@@ -33,38 +33,78 @@ src/auth/
 
 ## Architecture
 
+### System diagram
+
+```mermaid
+graph TD
+    User[Developer] --> Web[React web UI]
+    User --> CLI[NestForge CLI]
+    Web -->|HTTP and SSE| API[NestJS backend API]
+    CLI -->|HTTP or local command| API
+
+    API --> Generate[POST /generate]
+    Generate --> Pipeline[Generation pipeline]
+    Pipeline --> Prompt[Prompt builder]
+    Prompt --> Model[AI model provider]
+    Model --> Validate[AST validation]
+    Validate -->|Errors| Retry[Bounded retry loop]
+    Retry --> Prompt
+    Validate --> Review[Security review]
+    Review --> Emit[Emitter]
+    Emit -->|Files or ZIP| Web
+    Emit -->|Files| CLI
 ```
-┌─────────────────────────────────────────────────────────┐
-│  Web UI (React + Monaco)  │  REST API  │  CLI           │
-│  localhost:5173           │  :3001     │  nestforge g   │
-└───────────────────────────┴────────────┴────────────────┘
-                              │
-                     ┌────────▼─────────┐
-                     │  Generation API  │
-                     │  POST /generate  │
-                     └────────┬─────────┘
-                              │
-           ┌──────────────────▼──────────────────────┐
-           │         AI Pipeline (Core)               │
-           │                                          │
-           │  1. PromptBuilder                        │
-           │     Parse spec → structured prompt +     │
-           │     NestJS conventions + few-shot examples│
-           │                                          │
-           │  2. AiEngine (Claude API, streaming)     │
-           │     Streams back JSON keyed by filename  │
-           │                                          │
-           │  3. Validator (ts-morph AST)  ↻ retry   │
-           │     Compile errors → inject into prompt  │
-           │     Max 3 retries                        │
-           │                                          │
-           │  4. SecurityReviewer (Claude Haiku)      │
-           │     Security scorecard per module        │
-           │                                          │
-           │  5. Emitter                              │
-           │     Write to disk (CLI) or zip (Web)     │
-           └─────────────────────────────────────────┘
+
+### Architecture diagram
+
+```mermaid
+flowchart LR
+    subgraph Clients[Client layer]
+        Web[React and Monaco]
+        CLI[NestForge CLI]
+    end
+
+    subgraph Backend[NestJS backend]
+        API[Generation API]
+        Engine[AiEngine]
+        Validator[ts-morph validator]
+        Reviewer[Security reviewer]
+        Emitter[File and ZIP emitter]
+
+        subgraph AIPlatform[AI platform foundation]
+            Contracts[Provider contracts]
+            Capabilities[Capability model]
+            Config[Provider configuration]
+            Policy[URL and SSRF policy]
+            Transport[Pinned secure HTTP transport]
+            Adapters[OpenAI, Anthropic, Ollama adapters]
+        end
+    end
+
+    subgraph Providers[External model providers]
+        OpenAI[OpenAI]
+        Anthropic[Anthropic]
+        Ollama[Ollama]
+    end
+
+    Web --> API
+    CLI --> API
+    API --> Engine
+    Engine --> Validator
+    Validator --> Reviewer
+    Reviewer --> Emitter
+
+    Engine --> Contracts
+    Contracts --> Capabilities
+    Config --> Adapters
+    Adapters --> Policy
+    Adapters --> Transport
+    Transport --> OpenAI
+    Transport --> Anthropic
+    Adapters --> Ollama
 ```
+
+The AI platform foundation defines provider agnostic contracts, capability metadata, URL validation, and secure transport. Provider SDK integration and model routing remain planned work.
 
 ---
 

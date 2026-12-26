@@ -1,6 +1,6 @@
 # 🔨 NestForge
 
-> NestForge is an AI-powered code generation tool that instantly transforms plain-English specifications into complete, production-ready NestJS modules. It features an intelligent AST-based validation retry loop, real-time code streaming, and built-in security reviews to ensure generated code is robust, typed, and secure.
+> NestForge is an AI-powered code generation tool that transforms plain-English specifications into production-oriented NestJS modules. It features an AST-based validation retry loop, real-time code streaming, and advisory security reviews to help generated code stay robust, typed, and secure.
 
 [![NestJS](https://img.shields.io/badge/NestJS-v10-red?logo=nestjs)](https://nestjs.com)
 [![React](https://img.shields.io/badge/React-v18-blue?logo=react)](https://react.dev)
@@ -111,7 +111,7 @@ The AI platform foundation defines provider agnostic contracts, capability metad
 ## Quick Start
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 20.17+
 - Anthropic API key
 
 ### Setup
@@ -120,7 +120,7 @@ The AI platform foundation defines provider agnostic contracts, capability metad
 # 1. Clone and install
 git clone https://github.com/smshiblyrahman/NestForge
 cd nestforge
-npm install
+npm ci
 
 # 2. Configure environment
 cp .env.example .env
@@ -204,7 +204,7 @@ npm test -- --runInBand
 
 ## Environment variables
 
-`AI_TIMEOUT_MS`, `AI_API_RETRIES`, and `AI_MAX_TOKENS` can tune the bounded provider request policy. Generated code is never executed or dependency installed by NestForge.
+`AI_TIMEOUT_MS`, `AI_API_RETRIES`, and `AI_MAX_TOKENS` tune the existing generation pipeline. The AI platform foundation uses `AI_MAX_RETRIES` for provider adapter configuration. Generated code is never executed or installed as a dependency by NestForge.
 
 | Variable | Required | Description |
 |----------|----------|-------------|

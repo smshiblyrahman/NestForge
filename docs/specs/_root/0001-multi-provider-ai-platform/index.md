@@ -36,9 +36,25 @@ NestForge will add a provider neutral AI platform beside its existing module gen
 
 **Chosen option**: Build a strangler style backend AI platform beside existing generation services.
 
-OpenAI uses the official `openai` SDK with a custom secure WHATWG fetch and `maxRetries: 0`. Anthropic reuses the existing `@anthropic-ai/sdk` with the same secure fetch and SDK retries disabled. Ollama uses native HTTP through the existing secure transport. Provider adapters implement domain contracts and remain isolated from business services. A typed in memory catalog combines verified built in metadata with provider discovery. Routing is deterministic and privacy aware.
+OpenAI uses the official `openai` SDK version `7.82.1` with a custom secure WHATWG fetch and `maxRetries: 0`. This SDK requires Node.js 22 or later. NestForge selects Node.js 24 LTS as its future supported runtime and CI baseline. Node.js 20 with OpenAI SDK `7.82.1` is incompatible. OpenAI SDK `6.49.0` is the last reported Node.js 20 compatible release, but NestForge does not select it because it creates an older SDK baseline and conflicts with the approved `7.82.1` target. Anthropic reuses the existing `@anthropic-ai/sdk` declaration `^0.32.0`, with resolved version `0.32.1` compatible with Node.js 24, using the same secure fetch and SDK retries disabled. Ollama uses native HTTP through the existing secure transport. Provider adapters implement domain contracts and remain isolated from business services. A typed in memory catalog combines verified built in metadata with provider discovery. Routing is deterministic and privacy aware.
+
+`sqlite3@6.0.1` supports Node.js `>=20.17.0`, so the runtime move does not require a SQLite change. NestJS 10 and TypeScript 5.6.3 use existing compiler settings and have no recorded Node.js 24 incompatibility. Custom fetch integration still requires runtime tests for WHATWG `Response`, `ReadableStream`, `AbortSignal`, TLS, and stream cleanup after SDK installation. This decision records package metadata and project configuration compatibility only. It does not claim runtime verification. It does not install packages, change manifests or lockfiles, or integrate either SDK.
 
 **Implementation skills**: none detected in project context.
+
+**Runtime compatibility**:
+
+| Component | Node.js 22 LTS | Node.js 24 LTS | Node.js 26 LTS |
+| --- | --- | --- | --- |
+| OpenAI SDK `7.82.1` | Compatible, requires `>=22.0.0` | Compatible, requires `>=22.0.0` | Compatible, requires `>=22.0.0` |
+| Anthropic SDK `0.32.1` | Package compatible | Package compatible | Package compatible, runtime test required |
+| `sqlite3@6.0.1` | Package compatible | Package compatible | Package compatible, native module test required |
+| NestJS 10 and TypeScript 5.6.3 | Compatible by project baseline | Compatible by project configuration | Compatible by package metadata, runtime test required |
+| Custom WHATWG fetch and TLS transport | Runtime test required | Runtime test required | Runtime test required |
+| Lifecycle at decision date | Maintenance LTS through 2027-04-30 | Maintenance LTS through 2028-04-30 | Active LTS through 2029-04-30 |
+| Decision | Viable fallback | **Selected baseline** | Not selected |
+
+Node.js 20 is scheduled for EOL on 2026-04-30. Node.js 22 satisfies OpenAI SDK requirements but has the shortest remaining support period. Node.js 24 provides longer support and a more established LTS baseline than Node.js 26. Node.js 26 is newer and has longer support, but native modules, transitive dependencies, CI images, and deployment images need wider compatibility evidence before selection. Node.js 26 introduces no known OpenAI engine conflict, but its newer runtime increases unverified compatibility risk for `sqlite3`, SDK dependencies, and transport behavior. README and GitHub Actions now use Node.js 24. Deployment runtime remains unresolved because the Dockerfile referenced by `docker-compose.yml` is missing. Deployment configuration requires separate work.
 
 ## Feature design
 
@@ -202,7 +218,7 @@ Unset credentials disable providers. Values are loaded through a centralized typ
 * [ ] Migrate frontend provider management UI after Stage A approval.
 * [ ] Migrate CLI provider selection after frontend and API contracts stabilize.
 * [ ] Decide whether persistent user or tenant provider policy is needed before multi tenant rollout.
-* [ ] Validate proposed `openai` SDK `7.82.1` against supported Node.js version, retain current `@anthropic-ai/sdk` declaration `^0.32.0`, then update `package-lock.json` with `npm install`; do not perform unrelated dependency upgrades.
+* [ ] After approval, update supported runtime, CI, deployment images, and README to Node.js 24, install and validate `openai@7.82.1`, retain current `@anthropic-ai/sdk` declaration `^0.32.0`, and update `package-lock.json` with the approved package change only. Validate `sqlite3` native loading, custom fetch `Response`, `ReadableStream`, and `AbortSignal` behavior, abort cleanup, TLS and SNI, retries, and provider error normalization. Do not perform unrelated dependency upgrades.
 
 ## Rationale
 

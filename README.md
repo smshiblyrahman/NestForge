@@ -111,7 +111,7 @@ The AI platform foundation defines provider agnostic contracts, capability metad
 ## Quick Start
 
 ### Prerequisites
-- Node.js 20.17+
+- Node.js 24 LTS
 - Anthropic API key
 
 ### Setup
@@ -134,6 +134,9 @@ npm run dev:frontend     # http://localhost:5173
 
 ### Web UI
 Open `http://localhost:5173`, type your spec, watch files appear.
+
+### Deployment note
+`docker-compose.yml` references `apps/backend/Dockerfile`, but that Dockerfile is not present in this repository. Container runtime configuration remains unresolved and requires separate deployment work.
 
 ### REST API
 
